@@ -34,7 +34,6 @@ const P: Record<string, React.ReactNode> = {
   list: <><path d="M8 6h12M8 12h12M8 18h12M4 6h0M4 12h0M4 18h0" /></>,
   edit: <><path d="M4 20l1-4 11-11 3 3L8 19zM14 7l3 3" /></>,
   upload: <><path d="M12 16V5M7 9l5-5 5 5M5 20h14" /></>,
-  more: <><circle cx="5" cy="12" r="1.6" fill="currentColor" stroke="none" /><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none" /><circle cx="19" cy="12" r="1.6" fill="currentColor" stroke="none" /></>,
   eye: <><path d="M2 12s3.7-7 10-7 10 7 10 7-3.7 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></>,
 };
 

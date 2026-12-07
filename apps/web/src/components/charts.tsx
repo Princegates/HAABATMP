@@ -116,18 +116,3 @@ function niceStep(raw: number) {
   const f = raw / p;
   return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p;
 }
-
-/** A single progress ring: the share of a whole, drawn as a rounded arc. */
-export function Ring({ value, size = 56, stroke = 7, label, children }: { value: number; size?: number; stroke?: number; label?: string; children?: React.ReactNode }) {
-  const v = Math.max(0, Math.min(100, Number(value) || 0));
-  const r = (size - stroke) / 2; const c = 2 * Math.PI * r;
-  return (
-    <span className="ring" style={{ width: size, height: size }} role="img" aria-label={label ?? `${Math.round(v)} per cent`}>
-      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden="true">
-        <circle className="ring-bg" cx={size / 2} cy={size / 2} r={r} fill="none" strokeWidth={stroke} />
-        {v > 0 && <circle className="ring-fg" cx={size / 2} cy={size / 2} r={r} fill="none" strokeWidth={stroke} strokeLinecap="round" strokeDasharray={`${(c * v) / 100} ${c}`} transform={`rotate(-90 ${size / 2} ${size / 2})`} />}
-      </svg>
-      {children !== undefined && <span className="ring-text">{children}</span>}
-    </span>
-  );
-}

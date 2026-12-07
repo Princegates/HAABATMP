@@ -65,16 +65,16 @@ export default function SitExam({ params }: { params: Promise<{ id: string }> })
   const low = remaining < 5 * 60000;
   return (
     <>
-      <div className="card exam-bar" style={{ position: 'sticky', top: 64, zIndex: 20, marginBottom: 20 }}>
+      <div className="card" style={{ position: 'sticky', top: 64, zIndex: 20, marginBottom: 20 }}>
         <div className="card-body row between wrap" style={{ padding: '12px 20px' }}>
           <div><h2 style={{ fontSize: 22 }}>{p.assessment.title}</h2><div className="muted" style={{ fontSize: 13 }}>Attempt {p.attempt.attempt_no} · {answered} of {p.questions.length} answered · {saveNote || 'Answers save as you go'}</div></div>
-          <div className="row"><span role="timer" aria-live="off" className={`timer-pill mono ${low ? 'low' : ''}`}>{fmt(remaining)}</span><button className="btn" onClick={() => setConfirm(true)}>Submit</button></div>
+          <div className="row"><span role="timer" aria-live="off" className="mono" style={{ fontFamily: 'var(--font-display)', fontSize: 34, color: low ? 'var(--danger)' : 'var(--text)' }}>{fmt(remaining)}</span><button className="btn" onClick={() => setConfirm(true)}>Submit</button></div>
         </div>
       </div>
       <div className="stack" style={{ maxWidth: 860 }}>
         {p.questions.map((q, i) => (
           <Card key={q.id} title={<>Question {i + 1} <span className="muted" style={{ fontSize: 14 }}>· {q.marks} mark{q.marks === 1 ? '' : 's'}</span></>}>
-            <fieldset className="exam-q" style={{ border: 0, padding: 0, margin: 0 }}>
+            <fieldset style={{ border: 0, padding: 0, margin: 0 }}>
               <legend style={{ fontSize: 17, fontWeight: 500, marginBottom: 12, padding: 0 }}>{q.prompt}</legend>
               <Answer q={q} value={answers[q.id]} onChange={(v) => set(q.id, v)} />
             </fieldset>

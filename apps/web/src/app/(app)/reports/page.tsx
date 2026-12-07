@@ -37,7 +37,7 @@ function Inner() {
   return (
     <>
       <PageHead title="Reports" subtitle="Choose a report, narrow it by date or organisation, then read it here or export it. Exports are recorded in the audit log." />
-      <div className="grid report-grid" style={{ gridTemplateColumns: '260px minmax(0, 1fr)', alignItems: 'start' }}>
+      <div className="grid" style={{ gridTemplateColumns: '260px minmax(0, 1fr)', alignItems: 'start' }}>
         <nav className="card" aria-label="Reports">
           {list.data?.map((d) => <button key={d.key} onClick={() => setKey(d.key)} aria-current={d.key === key ? 'true' : undefined} style={{ display: 'block', width: '100%', textAlign: 'left', padding: '11px 18px', background: d.key === key ? 'var(--accent-wash)' : 'transparent', border: 0, borderBottom: '1px solid var(--border)', borderLeft: `3px solid ${d.key === key ? 'var(--accent)' : 'transparent'}`, cursor: 'pointer', color: 'var(--text)' }}>{d.title}</button>)}
           {!list.data && <Loading />}
