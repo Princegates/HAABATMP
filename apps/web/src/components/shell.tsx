@@ -56,6 +56,12 @@ function GlobalSearch() {
   const [sheet, setSheet] = useState(false); // phones: the search box opens full width over the top bar
   const { data } = useApi<{ groups: { type: string; label: string; items: { id: string; title: string; subtitle?: string }[] }[] }>(dq.trim().length >= 2 ? `/search?q=${encodeURIComponent(dq.trim())}` : null);
   const box = useRef<HTMLDivElement>(null);
+  const field = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    const hotkey = (e: KeyboardEvent) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); field.current?.focus(); } };
+    document.addEventListener('keydown', hotkey);
+    return () => document.removeEventListener('keydown', hotkey);
+  }, []);
   useEffect(() => {
     const close = (e: MouseEvent) => { if (!box.current?.contains(e.target as Node)) setOpen(false); };
     document.addEventListener('mousedown', close);
@@ -66,7 +72,8 @@ function GlobalSearch() {
     <button className="icon-btn search-toggle" aria-label="Search" onClick={() => setSheet(true)}><Icon name="search" /></button>
     <div className={`search ${sheet ? 'sheet' : ''}`} ref={box}>
       <Icon name="search" />
-      <input type="search" placeholder="Search trainees, courses, certificates" aria-label="Global search" autoFocus={sheet} value={q} onChange={(e) => { setQ(e.target.value); setOpen(true); }} onFocus={() => setOpen(true)} onKeyDown={(e) => e.key === 'Escape' && setOpen(false)} />
+      <input ref={field} type="search" placeholder="Search trainees, courses, certificates" aria-label="Global search" autoFocus={sheet} value={q} onChange={(e) => { setQ(e.target.value); setOpen(true); }} onFocus={() => setOpen(true)} onKeyDown={(e) => e.key === 'Escape' && setOpen(false)} />
+      {!q && !sheet && <kbd aria-hidden="true">Ctrl K</kbd>}
       {sheet && <button className="icon-btn search-close" aria-label="Close search" onClick={() => { setSheet(false); setOpen(false); setQ(''); }}><Icon name="x" /></button>}
       {open && dq.trim().length >= 2 && (
         <div className="pop" style={{ left: 0, right: 0, minWidth: 0 }}>
@@ -141,7 +148,7 @@ function Account() {
   }, []);
   return (
     <div ref={box} style={{ position: 'relative' }}>
-      <button className="account icon-btn" style={{ width: 'auto', padding: '0 4px' }} onClick={() => setOpen((o) => !o)} aria-label="Account menu" aria-expanded={open}><span className="avatar">{initials(me.full_name)}</span></button>
+      <button className="account icon-btn" style={{ width: 'auto', padding: '0 4px' }} onClick={() => setOpen((o) => !o)} aria-label="Account menu" aria-expanded={open}><span className="avatar">{initials(me.full_name)}</span><span className="who"><b>{me.full_name}</b><small>{ROLE_LABEL[me.role]}</small></span></button>
       {open && (
         <div className="pop right" style={{ minWidth: 260 }}>
           <div className="group"><b style={{ fontWeight: 600 }}>{me.full_name}</b><div className="muted" style={{ fontSize: 13 }}>{me.email}</div><div className="muted" style={{ fontSize: 13 }}>{ROLE_LABEL[me.role]}{me.organization ? ` · ${me.organization.name}` : ''}</div></div>
@@ -201,7 +208,7 @@ function Frame({ children }: { children: React.ReactNode }) {
       {open && <button className="drawer-scrim" aria-label="Close menu" onClick={() => setOpen(false)} />}
       <div className="main">
         <header className="topbar">
-          <Link href="/" className="topbar-logo" aria-label="Home"><Logo height={30} /></Link>
+          <Link href="/" className="topbar-logo" aria-label="Home"><Logo adaptive height={30} /></Link>
           <GlobalSearch />
           <div className="grow" />
           <ThemeToggle /><Bell /><Account />

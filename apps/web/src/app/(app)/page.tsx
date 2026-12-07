@@ -29,7 +29,7 @@ export default function Dashboard() {
 
   return (
     <>
-      <PageHead title={`${greeting()},`} accent={first} subtitle={is('trainee') ? 'Your training at a glance.' : is('org_admin') ? `Training for ${me.organization?.name ?? 'your organisation'}.` : 'What is happening across training today.'}
+      <PageHead eyebrow={new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })} title={`${greeting()},`} accent={first} subtitle={is('trainee') ? 'Your training at a glance.' : is('org_admin') ? `Training for ${me.organization?.name ?? 'your organisation'}.` : 'What is happening across training today.'}
         actions={<>
           {can('programmes:write') && <Link href="/programmes?new=1" className="btn">New programme</Link>}
           {can('courses:write') && <Link href="/courses?new=1" className="btn outline">New course</Link>}

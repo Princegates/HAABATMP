@@ -1,6 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { label, Tone, tone } from '@/lib/format';
 import { Icon } from './icons';
 
@@ -8,11 +9,12 @@ export function Badge({ value, tone: t, children }: { value?: string | null; ton
   return <span className={`badge ${t ?? tone(value)}`}>{children ?? label(value)}</span>;
 }
 
-export function PageHead({ title, accent, subtitle, crumbs, actions }: { title: string; accent?: string; subtitle?: React.ReactNode; crumbs?: { label: string; href?: string }[]; actions?: React.ReactNode }) {
+export function PageHead({ title, accent, subtitle, crumbs, actions, eyebrow }: { eyebrow?: string; title: string; accent?: string; subtitle?: React.ReactNode; crumbs?: { label: string; href?: string }[]; actions?: React.ReactNode }) {
   return (
     <div className="page-head">
       <div>
         {crumbs && <div className="crumbs">{crumbs.map((c, i) => <span key={i}>{i > 0 && ' / '}{c.href ? <Link href={c.href}>{c.label}</Link> : c.label}</span>)}</div>}
+        {eyebrow && <div className="eyebrow">{eyebrow}</div>}
         <h1>{title}{accent && <> <span className="accent">{accent}</span></>}</h1>
         {subtitle && <p>{subtitle}</p>}
       </div>
@@ -61,14 +63,16 @@ export function Modal({ title, onClose, children, footer, size }: { title: strin
     ref.current?.querySelector<HTMLElement>('input, select, textarea, button.btn')?.focus();
     return () => { document.removeEventListener('keydown', onKey); prev?.focus(); };
   }, [onClose]);
-  return (
+  if (typeof document === 'undefined') return null;
+  return createPortal(
     <div className="scrim" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       <div className={`modal ${size ?? ''}`} role="dialog" aria-modal="true" aria-label={title} ref={ref}>
         <div className="modal-head"><h2 style={{ fontSize: 24 }}>{title}</h2><button className="icon-btn" style={{ color: 'var(--text)' }} onClick={onClose} aria-label="Close"><Icon name="x" /></button></div>
         <div className="modal-body">{children}</div>
         {footer && <div className="modal-foot">{footer}</div>}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 

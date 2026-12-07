@@ -8,6 +8,7 @@ import { Badge, Card, ConfirmModal, Tabs } from '@/components/ui';
 import { useToast } from '@/components/toast';
 import { date } from '@/lib/format';
 import { useOrgOptions } from '@/lib/options';
+import { RowMenu } from '@/components/row-menu';
 import { DeleteButton } from '@/components/delete';
 
 const CREATABLE: Record<Role, Role[]> = {
@@ -45,13 +46,15 @@ export default function UsersPage() {
       <DataList path="/users" extra={{ group }} columns={columns} refreshKey={tick} searchPlaceholder="Search name or email"
         filters={[{ name: 'role', label: 'Role', options: (Object.keys(ROLE_LABEL) as Role[]).filter((r) => (group === 'staff') === !['trainee', 'org_admin'].includes(r)).map((r) => ({ value: r, label: ROLE_LABEL[r] })) }, { name: 'status', label: 'Status', options: ['active', 'invited', 'suspended'].map((s) => ({ value: s, label: s })) }]}
         actions={(u) => can('users:write') && (
-          <span className="row" style={{ justifyContent: 'flex-end' }}>
+          <span className="row" style={{ justifyContent: 'flex-end', flexWrap: 'nowrap' }}>
             <button className="btn outline sm" onClick={() => setForm(u)}>Edit</button>
-            {u.status === 'invited' && <button className="btn ghost sm" title="Sends a new link. Use it when the first one expired or does not work" onClick={async () => { try { const r = await api.post(`/users/${u.id}/resend-invite`); toast(r.note ?? (r.sent === 'password link' ? 'They had already accepted, so a password link was sent' : 'Invitation sent again')); } catch (e) { toast((e as ApiError).message, 'error'); } }}>Resend invitation</button>}
-            {u.status === 'active' && <button className="btn ghost sm" onClick={async () => { try { const r = await api.post(`/users/${u.id}/send-reset`); toast(r.note ?? 'Password reset link sent'); } catch (e) { toast((e as ApiError).message, 'error'); } }}>Reset password</button>}
-            {u.id !== me.id && u.status !== 'suspended' && <button className="btn ghost sm" title="Use when the person has lost their phone" onClick={async () => { try { await api.post(`/users/${u.id}/reset-mfa`); toast('Two-step sign-in reset'); } catch (e) { toast((e as ApiError).message, 'error'); } }}>Reset two-step</button>}
-            {u.id !== me.id && (u.status === 'suspended' ? <button className="btn outline sm" onClick={async () => { await api.post(`/users/${u.id}/reactivate`); toast('Account reactivated'); setTick((t) => t + 1); }}>Reactivate</button> : <button className="btn danger sm" onClick={() => setSuspend(u)}>Suspend</button>)}
-            {u.id !== me.id && <DeleteButton path={`/users/${u.id}`} what={u.full_name} goes="Their registrations, attendance and unpaid invoices go with them, and their sign-in is removed." onDone={() => setTick((t) => t + 1)} />}
+            <RowMenu>
+            {u.status === 'invited' && <button className="item" role="menuitem" title="Sends a new link. Use it when the first one expired or does not work" onClick={async () => { try { const r = await api.post(`/users/${u.id}/resend-invite`); toast(r.note ?? (r.sent === 'password link' ? 'They had already accepted, so a password link was sent' : 'Invitation sent again')); } catch (e) { toast((e as ApiError).message, 'error'); } }}>Resend invitation</button>}
+            {u.status === 'active' && <button className="item" role="menuitem" onClick={async () => { try { const r = await api.post(`/users/${u.id}/send-reset`); toast(r.note ?? 'Password reset link sent'); } catch (e) { toast((e as ApiError).message, 'error'); } }}>Reset password</button>}
+            {u.id !== me.id && u.status !== 'suspended' && <button className="item" role="menuitem" title="Use when the person has lost their phone" onClick={async () => { try { await api.post(`/users/${u.id}/reset-mfa`); toast('Two-step sign-in reset'); } catch (e) { toast((e as ApiError).message, 'error'); } }}>Reset two-step</button>}
+            {u.id !== me.id && (u.status === 'suspended' ? <button className="item" role="menuitem" onClick={async () => { await api.post(`/users/${u.id}/reactivate`); toast('Account reactivated'); setTick((t) => t + 1); }}>Reactivate</button> : <button className="item danger" role="menuitem" onClick={() => setSuspend(u)}>Suspend</button>)}
+            {u.id !== me.id && <DeleteButton menu path={`/users/${u.id}`} what={u.full_name} goes="Their registrations, attendance and unpaid invoices go with them, and their sign-in is removed." onDone={() => setTick((t) => t + 1)} />}
+            </RowMenu>
           </span>
         )} />
       {form && <FormModal title={form === 'new' ? 'New user' : `Edit ${form.full_name}`} fields={fields(form === 'new')} initial={form === 'new' ? {} : form} onClose={() => setForm(null)}
