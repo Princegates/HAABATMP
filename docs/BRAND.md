@@ -68,13 +68,3 @@ filter the website uses. The API prints it in colour on certificates, invoices a
 ## Certificate layout
 
 The certificate PDF (`apps/api/src/common/certificate-pdf.ts`) is issued by **HAAB Aviation Consultancy Services Ltd.** (the legal name in System Setting → Organisation). Navy header band with the logo on white plates, issuer line, an optional "In partnership with" line (only when the programme is reserved for a client organisation), course banner, ticked list of the course modules, then date of issue, authorised signatory and certificate number with a verification QR. Fonts are Cormorant Garamond and Barlow, embedded from the `@fontsource` packages (WOFF; WOFF2 subsetting drops glyphs in pdfkit). If the packages are missing the renderer falls back to built-in PDF fonts.
-
-## New look (Dec 2026): soft cards, raised buttons, floating sidebar
-
-The colours, fonts and logo are unchanged. The shapes changed (see `docs/UI-REDESIGN.md` for the staged plan):
-
-- **Layout:** a floating sidebar card and a floating top bar card on a warm gradient (day) or ink with a faint gold glow (night). The active page is a gold raised pill.
-- **Buttons are raised ("3D"):** a gradient face, a solid lower edge and a soft shadow; they lift on hover and press down on click. Primary is gold, `.outline` is a raised white (day) or raised dark (night) button, `.dark` is ink, `.danger` is raised with red text. Radius 12px (`.pill` for fully round).
-- **Cards and tiles:** radius 20-22px, a warm soft shadow in day mode, an inner highlight in night mode. Badges are pills. Tabs are pills; the selected tab is ink (day) or cream (night).
-- **Charts:** bars are hatched gold on a soft track, with rounded ends.
-- **Tokens:** `--card-shadow`, `--card-border`, `--raise-bg`, `--raise-edge`, `--raise-border`, `--gold-face`, `--gold-edge`, `--bg-gradient` (see `apps/web/src/styles/tokens.css`). Components use these, never raw hex values.

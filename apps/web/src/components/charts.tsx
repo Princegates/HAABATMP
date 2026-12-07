@@ -1,5 +1,5 @@
 'use client';
-import { useId, useState } from 'react';
+import { useState } from 'react';
 
 const COLORS = ['var(--c1)', 'var(--c2)', 'var(--c3)', 'var(--c4)', 'var(--c5)', 'var(--c6)', 'var(--c7)', 'var(--c8)'];
 const compact = (n: number) => (n >= 1_000_000 ? `${(n / 1e6).toFixed(1)}M` : n >= 1000 ? `${(n / 1000).toFixed(n >= 10000 ? 0 : 1)}k` : String(Math.round(n * 10) / 10));
@@ -8,7 +8,6 @@ const monthLabel = (m: string) => new Date(`${m}-01T00:00:00Z`).toLocaleString('
 /** Grouped bars over time. Values are shown on hover and listed in a table for screen readers. */
 export function BarChart({ data, series, height = 220 }: { data: { month: string; [k: string]: number | string }[]; series: { key: string; label: string }[]; height?: number }) {
   const [hover, setHover] = useState<number | null>(null);
-  const uid = useId().replace(/:/g, '');
   const W = 640; const H = height; const L = 44; const B = 26; const T = 10;
   const max = Math.max(1, ...data.flatMap((d) => series.map((s) => Number(d[s.key]) || 0)));
   const step = niceStep(max / 4);
@@ -19,7 +18,6 @@ export function BarChart({ data, series, height = 220 }: { data: { month: string
   return (
     <div>
       <svg className="chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={series.map((s) => s.label).join(' and ') + ' by month'}>
-        <defs>{series.map((s, j) => <pattern key={s.key} id={`hatch${uid}${j}`} width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill={COLORS[j]} opacity="0.18" /><rect width="3" height="6" fill={COLORS[j]} /></pattern>)}</defs>
         {Array.from({ length: Math.round(top / step) + 1 }, (_, i) => i * step).map((v) => {
           const y = H - B - (v / top) * (H - B - T);
           return <g key={v}><line x1={L} x2={W} y1={y} y2={y} stroke="var(--grid)" /><text x={L - 6} y={y + 3.5} textAnchor="end">{compact(v)}</text></g>;
@@ -31,13 +29,7 @@ export function BarChart({ data, series, height = 220 }: { data: { month: string
               <rect x={L + i * bw} y={0} width={bw} height={H - B} fill="transparent" />
               {series.map((s, j) => {
                 const v = Number(d[s.key]) || 0; const h = (v / top) * (H - B - T);
-                const bwid = Math.max(2, sw - 2); const rx = Math.min(6, bwid / 2);
-                return (
-                  <g key={s.key} opacity={hover === null || hover === i ? 1 : 0.55}>
-                    <rect x={x + j * sw} y={T} width={bwid} height={H - B - T} rx={rx} fill="var(--grid)" opacity="0.35" />
-                    {h > 0 && <rect x={x + j * sw} y={H - B - h} width={bwid} height={h} rx={rx} fill={`url(#hatch${uid}${j})`} />}
-                  </g>
-                );
+                return <rect key={s.key} x={x + j * sw} y={H - B - h} width={Math.max(2, sw - 2)} height={h} fill={COLORS[j]} opacity={hover === null || hover === i ? 1 : 0.55} />;
               })}
               <text x={L + i * bw + bw / 2} y={H - 8} textAnchor="middle">{monthLabel(d.month)}</text>
             </g>
