@@ -223,14 +223,12 @@ function Frame({ children }: { children: React.ReactNode }) {
       <Sidebar open={open} onNavigate={() => setOpen(false)} />
       {open && <button className="drawer-scrim" aria-label="Close menu" onClick={() => setOpen(false)} />}
       <div className="main">
-        <div className="topbar-wrap">
-          <header className="topbar">
-            <Link href="/" className="topbar-logo" aria-label="Home"><Logo adaptive height={30} /></Link>
-            <GlobalSearch />
-            <div className="grow" />
-            <ThemeToggle /><Bell /><Account />
-          </header>
-        </div>
+        <header className="topbar">
+          <Link href="/" className="topbar-logo" aria-label="Home"><Logo adaptive height={30} /></Link>
+          <GlobalSearch />
+          <div className="grow" />
+          <ThemeToggle /><Bell /><Account />
+        </header>
         <main className="content" id="content">{isHiddenPath(me.menu, path) ? <TurnedOff /> : children}</main>
       </div>
       <BottomBar menuOpen={open} onMore={() => setOpen((o) => !o)} />
