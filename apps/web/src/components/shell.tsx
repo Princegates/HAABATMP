@@ -28,7 +28,7 @@ function Sidebar({ open, onNavigate }: { open: boolean; onNavigate: () => void }
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   return (
     <aside className={`sidebar ${open ? 'open' : ''}`} aria-label="Main navigation">
-      <div className="brand"><Link href="/" onClick={onNavigate}><Logo /></Link></div>
+      <div className="brand"><Link href="/" onClick={onNavigate}><Logo adaptive height={46} /></Link></div>
       <div className="period">Reporting year <b>{new Date().getUTCFullYear()}</b></div>
       <nav className="nav">
         {groups.map((g, gi) => {
@@ -201,7 +201,7 @@ function Frame({ children }: { children: React.ReactNode }) {
       {open && <button className="drawer-scrim" aria-label="Close menu" onClick={() => setOpen(false)} />}
       <div className="main">
         <header className="topbar">
-          <Link href="/" className="topbar-logo" aria-label="Home"><Logo height={30} /></Link>
+          <Link href="/" className="topbar-logo" aria-label="Home"><Logo adaptive height={30} /></Link>
           <GlobalSearch />
           <div className="grow" />
           <ThemeToggle /><Bell /><Account />
