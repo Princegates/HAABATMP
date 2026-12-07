@@ -1,8 +1,10 @@
 'use client';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { label, Tone, tone } from '@/lib/format';
-import { Icon } from './icons';
+import { Icon, IconName } from './icons';
+import { Ring } from './charts';
 
 export function Badge({ value, tone: t, children }: { value?: string | null; tone?: Tone; children?: React.ReactNode }) {
   return <span className={`badge ${t ?? tone(value)}`}>{children ?? label(value)}</span>;
@@ -61,14 +63,16 @@ export function Modal({ title, onClose, children, footer, size }: { title: strin
     ref.current?.querySelector<HTMLElement>('input, select, textarea, button.btn')?.focus();
     return () => { document.removeEventListener('keydown', onKey); prev?.focus(); };
   }, [onClose]);
-  return (
+  if (typeof document === 'undefined') return null;
+  return createPortal(
     <div className="scrim" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       <div className={`modal ${size ?? ''}`} role="dialog" aria-modal="true" aria-label={title} ref={ref}>
         <div className="modal-head"><h2 style={{ fontSize: 24 }}>{title}</h2><button className="icon-btn" style={{ color: 'var(--text)' }} onClick={onClose} aria-label="Close"><Icon name="x" /></button></div>
         <div className="modal-body">{children}</div>
         {footer && <div className="modal-foot">{footer}</div>}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 
@@ -95,13 +99,18 @@ export function ConfirmModal({ title, message, confirmLabel = 'Confirm', danger,
   );
 }
 
-export function Tile({ name, value, total, unit, tone: t, hint }: { name: string; value: number; total?: number; unit?: string; tone?: string; hint?: string }) {
+export function Tile({ name, value, total, unit, tone: t, hint, icon }: { name: string; value: number; total?: number; unit?: string; tone?: string; hint?: string; icon?: IconName }) {
   const shown = unit === 'money' ? Number(value).toLocaleString('en-GB', { maximumFractionDigits: 0 }) : Number(value).toLocaleString('en-GB');
   const width = unit === 'percent' ? Math.min(100, value) : total ? Math.min(100, (value / total) * 100) : value > 0 ? 100 : 0;
+  const ring = unit === 'percent';
   return (
     <div className={`tile ${t ?? ''}`}>
-      <div className="top"><span className="name">{name}</span><span className="value mono">{shown}{unit === 'percent' && <small>%</small>}{unit === 'hours' && <small> h</small>}{unit === 'money' && <small> GHS</small>}{total !== undefined && unit !== 'percent' && <small> / {total.toLocaleString('en-GB')}</small>}</span></div>
-      <div className="bar" aria-hidden="true"><i style={{ width: `${width}%` }} /></div>
+      <div className="tile-head">{icon && <span className="tile-ico"><Icon name={icon} /></span>}<span className="name">{name}</span></div>
+      <div className="tile-body">
+        <span className="value mono">{shown}{unit === 'percent' && <small>%</small>}{unit === 'hours' && <small> h</small>}{unit === 'money' && <small> GHS</small>}{total !== undefined && unit !== 'percent' && <small> / {total.toLocaleString('en-GB')}</small>}</span>
+        {ring && <Ring value={width} size={52} stroke={7} />}
+      </div>
+      {!ring && <div className="bar" aria-hidden="true"><i style={{ width: `${width}%` }} /></div>}
       {hint && <span className="muted" style={{ fontSize: 12.5 }}>{hint}</span>}
     </div>
   );

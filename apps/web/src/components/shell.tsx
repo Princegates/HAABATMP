@@ -45,6 +45,7 @@ function Sidebar({ open, onNavigate }: { open: boolean; onNavigate: () => void }
           );
         })}
       </nav>
+      <div className="sidebar-foot"><ThemeSwitch /></div>
     </aside>
   );
 }
@@ -115,19 +116,40 @@ function Bell() {
   );
 }
 
-export function ThemeToggle() {
-  const [theme, setTheme] = useState<'day' | 'night'>('night');
+type Theme = 'day' | 'night';
+/** The day/night choice lives on the <html> element; every switch on the page listens for the same event so they stay in step. */
+function useTheme(): [Theme, (t: Theme) => void] {
+  const [theme, setTheme] = useState<Theme>('night');
   useEffect(() => {
-    const t = document.documentElement.getAttribute('data-theme');
-    setTheme(t === 'day' || t === 'night' ? t : window.matchMedia('(prefers-color-scheme: dark)').matches ? 'night' : 'day');
+    const read = (): Theme => { const t = document.documentElement.getAttribute('data-theme'); return t === 'day' || t === 'night' ? t : window.matchMedia('(prefers-color-scheme: dark)').matches ? 'night' : 'day'; };
+    setTheme(read());
+    const sync = () => setTheme(read());
+    window.addEventListener('haab-theme', sync);
+    return () => window.removeEventListener('haab-theme', sync);
   }, []);
-  const flip = useCallback(() => {
-    const next = theme === 'night' ? 'day' : 'night';
+  const choose = useCallback((next: Theme) => {
     setTheme(next);
     document.documentElement.setAttribute('data-theme', next);
     try { localStorage.setItem('haab-theme', next); } catch { /* private mode: the choice just is not remembered */ }
-  }, [theme]);
-  return <button className="icon-btn" onClick={flip} aria-label={theme === 'night' ? 'Switch to day mode' : 'Switch to night mode'} title={theme === 'night' ? 'Day mode' : 'Night mode'}><Icon name={theme === 'night' ? 'sun' : 'moon'} /></button>;
+    window.dispatchEvent(new Event('haab-theme'));
+  }, []);
+  return [theme, choose];
+}
+
+export function ThemeToggle() {
+  const [theme, choose] = useTheme();
+  return <button className="icon-btn" onClick={() => choose(theme === 'night' ? 'day' : 'night')} aria-label={theme === 'night' ? 'Switch to day mode' : 'Switch to night mode'} title={theme === 'night' ? 'Day mode' : 'Night mode'}><Icon name={theme === 'night' ? 'sun' : 'moon'} /></button>;
+}
+
+/** Day / Night as a two-part switch, shown at the foot of the sidebar. */
+function ThemeSwitch() {
+  const [theme, choose] = useTheme();
+  return (
+    <div className="theme-switch" role="group" aria-label="Colour mode">
+      <button type="button" className={theme === 'day' ? 'on' : ''} aria-pressed={theme === 'day'} onClick={() => choose('day')}><Icon name="sun" />Day</button>
+      <button type="button" className={theme === 'night' ? 'on' : ''} aria-pressed={theme === 'night'} onClick={() => choose('night')}><Icon name="moon" />Night</button>
+    </div>
+  );
 }
 
 function Account() {
@@ -163,7 +185,8 @@ function BottomBar({ menuOpen, onMore }: { menuOpen: boolean; onMore: () => void
     <nav className="tabbar" aria-label="Quick navigation">
       {tabs.map((t) => {
         const on = isActive(path, t.href) && !menuOpen;
-        return <Link key={t.href} href={t.href} className={`tab ${on ? 'on' : ''}`} aria-current={on ? 'page' : undefined}><Icon name={t.icon} /><span>{t.label}</span></Link>;
+        const scan = t.icon === 'qr';
+        return <Link key={t.href} href={t.href} className={`tab ${on ? 'on' : ''} ${scan ? 'scan' : ''}`} aria-current={on ? 'page' : undefined}>{scan ? <span className="scan-btn"><Icon name={t.icon} /></span> : <Icon name={t.icon} />}<span>{t.label}</span></Link>;
       })}
       <button className={`tab ${menuOpen || !onTab ? 'on' : ''}`} onClick={onMore} aria-expanded={menuOpen}><Icon name="menu" /><span>More</span></button>
     </nav>
