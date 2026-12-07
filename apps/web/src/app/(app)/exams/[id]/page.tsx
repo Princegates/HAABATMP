@@ -65,7 +65,7 @@ export default function SitExam({ params }: { params: Promise<{ id: string }> })
   const low = remaining < 5 * 60000;
   return (
     <>
-      <div className="card exam-bar" style={{ position: 'sticky', top: 64, zIndex: 20, marginBottom: 20 }}>
+      <div className="card exam-bar" style={{ position: 'sticky', top: 102, zIndex: 20, marginBottom: 20 }}>
         <div className="card-body row between wrap" style={{ padding: '12px 20px' }}>
           <div><h2 style={{ fontSize: 22 }}>{p.assessment.title}</h2><div className="muted" style={{ fontSize: 13 }}>Attempt {p.attempt.attempt_no} · {answered} of {p.questions.length} answered · {saveNote || 'Answers save as you go'}</div></div>
           <div className="row"><span role="timer" aria-live="off" className={`timer-pill mono ${low ? 'low' : ''}`}>{fmt(remaining)}</span><button className="btn" onClick={() => setConfirm(true)}>Submit</button></div>

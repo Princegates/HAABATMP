@@ -101,7 +101,7 @@ function TraineesInner() {
         </>} />
       <div className="trainee-grid" style={{ display: 'grid', gridTemplateColumns: clientView ? '1fr' : '280px minmax(0, 1fr)', gap: 20, alignItems: 'start' }}>
         {!clientView && (
-          <nav className="card" aria-label="Organisations" style={{ position: 'sticky', top: 76 }}>
+          <nav className="card" aria-label="Organisations" style={{ position: 'sticky', top: 102 }}>
             <div className="card-head"><span className="label">Organisations</span><Link href="/clients" className="btn ghost sm">Manage</Link></div>
             {[{ id: 'all', name: 'All trainees', n: total }, ...(summary.data?.organizations.map((o) => ({ id: o.organization_id, name: o.name, n: o.trainees, sub: o.invited ? `${o.invited} not yet signed in` : undefined })) ?? []),
               ...(summary.data?.individuals !== null && summary.data ? [{ id: 'none', name: 'Individuals', n: summary.data.individuals ?? 0, sub: 'No organisation' }] : [])].map((o: any) => (
